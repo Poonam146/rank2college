@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import { cutoffLabel, cutoffRounds, latestYear } from "@/lib/predictor.mjs";
 import Results from "./Results";
 export default function Predictor() {
     const [formData, setFormData] = useState({
     rank: '',
+    year: latestYear,
     seatType: 'OPEN',
     collegeType: 'all',
     domicile: 'all',
@@ -13,7 +15,7 @@ export default function Predictor() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  async function predictCollege(event) {
+  async function predictCollege(event, browseIIIT = false) {
     event.preventDefault();
     if (isLoading) return;
     setError("");
@@ -23,13 +25,14 @@ export default function Predictor() {
       const response = await fetch("/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, browseIIIT }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load results.");
       setPrediction({
-        rank: formData.rank,
-        domicile: formData.domicile,
+        year: data.year,
+        rank: browseIIIT ? null : formData.rank,
+        domicile: browseIIIT ? "all" : formData.domicile,
         rows: (data.eligibleColleges ?? []).filter(Boolean),
       });
     } catch (err) {
@@ -52,6 +55,19 @@ export default function Predictor() {
     onSubmit={predictCollege}
     className="w-full max-w-2xl bg-white dark:bg-gray-900 shadow-lg rounded-2xl p-6 space-y-6 border border-gray-200 dark:border-gray-700"
   >
+    <div className="space-y-2">
+      <label htmlFor="year" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Cutoff year</label>
+      <select id="year" name="year" value={formData.year} onChange={handleChange}
+        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-gray-100">
+        {Object.keys(cutoffRounds).reverse().map(year => (
+          <option key={year} value={year}>{cutoffLabel(year)}</option>
+        ))}
+      </select>
+      <p className="text-sm text-gray-600 dark:text-gray-300">
+        Historical cutoffs from <a className="underline" href="https://josaa.nic.in/or-cr/">JoSAA</a>. Admission is not guaranteed.
+      </p>
+    </div>
+
     {/* Rank Input */}
     <div className="space-y-2">
       <label htmlFor="rank" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -84,6 +100,8 @@ export default function Predictor() {
       >
         <option value="OPEN">OPEN</option>
         <option value="OPEN (PwD)">OPEN (PwD)</option>
+        <option value="EWS">EWS</option>
+        <option value="EWS (PwD)">EWS (PwD)</option>
         <option value="OBC-NCL">OBC-NCL</option>
         <option value="OBC-NCL (PwD)">OBC-NCL (PwD)</option>
         <option value="SC">SC</option>
@@ -107,7 +125,7 @@ export default function Predictor() {
       >
         <option value="all">All Colleges</option>
         <option value="NIT">National Institute of Technology</option>
-        <option value="IIIT">Indian Institute of Information Technology</option>
+        <option value="IIIT">IIITs (including Naya Raipur and Bhubaneswar)</option>
         <option value="GFTI">Government Funded Technical Institute</option>
       </select>
     </div>
@@ -192,15 +210,18 @@ export default function Predictor() {
       </div>
     </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
-     
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full sm:w-auto px-6  lg:ml-50 py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
-      >
-        {isLoading ? "Predicting..." : "Predict My Colleges"}
+    <div className="grid gap-3 pt-4 sm:grid-cols-2">
+      <button type="submit" disabled={isLoading}
+        className="px-4 py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">
+        {isLoading ? "Loading..." : "Predict My Colleges"}
       </button>
+      <button type="button" disabled={isLoading} onClick={event => predictCollege(event, true)}
+        className="px-4 py-3 rounded-lg border border-indigo-500 text-indigo-700 dark:text-indigo-300 font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950 disabled:opacity-50">
+        Browse IIIT cutoffs
+      </button>
+      <p className="sm:col-span-2 text-sm text-gray-600 dark:text-gray-300">
+        Browse uses only year, category and gender. Includes JoSAA IIITs plus Naya Raipur and Bhubaneswar, listed as GFTIs. No rank needed.
+      </p>
     </div>
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
 
