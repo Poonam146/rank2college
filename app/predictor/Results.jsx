@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Heart, Search } from "lucide-react";
 import {
+  cutoffLabel,
   groupOptions,
   matchingOptions,
   optionKey,
@@ -174,13 +175,20 @@ function Options({ prediction, saved, ids, toggle, warning }) {
               {count
                 ? `Showing ${count} of ${options.length} options`
                 : "No matches for these filters"}
-              {!savedOnly && ` · Rank ${prediction.rank} · 2024 Round 5`}
+              {!savedOnly &&
+                (prediction.rank
+                  ? ` · Rank ${prediction.rank}`
+                  : ` · ${new Set(visible.flatMap((group) => group.rows.map((row) => row.Institute))).size} IIITs`)}
+              {!savedOnly && ` · ${cutoffLabel(prediction.year)}`}
             </>
           ) : savedOnly ? (
             "Tap the heart on a result to save it here."
           ) : prediction ? (
             <>
-              No eligible colleges found. Try another rank or category, or{" "}
+              {prediction.rank
+                ? "No eligible colleges found. Try another rank or category,"
+                : "No IIIT cutoffs found. Try a different category or year,"}{" "}
+              or{" "}
               <Link href="/faqs" className="underline">
                 read the FAQs
               </Link>
@@ -209,6 +217,7 @@ function Options({ prediction, saved, ids, toggle, warning }) {
             const id = optionKey(college);
             const chance =
               !savedOnly &&
+              prediction.rank &&
               calculateProbability(
                 college["Opening Rank"],
                 college["Closing Rank"],
@@ -239,6 +248,11 @@ function Options({ prediction, saved, ids, toggle, warning }) {
                   {college["Academic Program Name"]}
                 </p>
 
+                {savedOnly && (
+                  <p className="mb-2 text-sm text-indigo-600 dark:text-indigo-300">
+                    {cutoffLabel(college.year ?? "2024")}
+                  </p>
+                )}
                 {/* Badges */}
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className="px-2 py-1 text-xs rounded-full bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-100">

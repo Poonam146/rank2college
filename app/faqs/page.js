@@ -17,9 +17,9 @@ function Page() {
         <div className="space-y-4">
           <p>There could be several reasons why no colleges are shown as eligible for a particular rank:</p>
           <ul className="list-disc pl-6 space-y-2">
-            <li><span className="font-medium">High Rank:</span> Your rank might not be in the range of previous year OR-CR range, so no college is filtered. Try approximating your rank by +/- 100 ranks for better results.</li>
+            <li><span className="font-medium">High Rank:</span> Your rank might not be in the range of previous year OR-CR range, so no college is filtered. Use your actual rank. To view IIIT cutoffs without applying a rank filter, choose Browse IIIT cutoffs.</li>
            <li>
-  <span className="font-medium">Data Limitations:</span> The predictions are based on previous year&apos;s cutoff data (JoSAA 2024, 5th round). Please note that cutoffs can vary each year due to factors such as exam difficulty, number of applicants, and seat availability.
+  <span className="font-medium">Data Limitations:</span> Select JoSAA 2026 Round 5, 2025 Round 6 or 2024 Round 5. Only institutes in the selected JoSAA data are covered. Separate admission processes and CSAB special rounds are excluded. Please note that cutoffs can vary each year due to factors such as exam difficulty, number of applicants, and seat availability.
 </li>
 
             <li><span className="font-medium">Filters:</span> Selected filters may limit the result set. Adjust filters to broaden the results.</li>
